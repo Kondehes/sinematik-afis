@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sinematik Afiş Stüdyosu</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06080f">
+<style>
+:root{--bg:#06080f;--card:#0e1320;--card2:#151d30;--line:#232f4d;--txt:#f1f5ff;--mut:#8899be;--gold:#f59e0b;--cyan:#22d3ee;--red:#f43f5e;--ok:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(circle at 50% 0%,#151b30 0%,#06080f 60%);color:var(--txt);padding-bottom:36px;min-height:100vh}
+.top{position:sticky;top:0;z-index:20;background:rgba(6,8,15,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:11px 14px;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:15px;letter-spacing:1px;color:var(--gold);font-weight:900}
+.top p{font-size:10.5px;color:var(--mut)}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+.stage{background:#020307;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+canvas#poster{width:100%;max-width:370px;height:auto;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.85);background:#090c14;cursor:pointer}
+.stage-bar{display:flex;gap:8px;width:100%;max-width:370px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.card h2{font-size:13px;color:var(--gold);letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;text-transform:uppercase}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.preset{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 6px;font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;transition:.15s}
+.preset.active{border-color:var(--gold);background:rgba(245,158,11,.16);color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+input[type="text"],select{width:100%;background:#080c17;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;font-size:13px;outline:none}
+.slider-row{margin-bottom:9px}
+.slider-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-bottom:4px}
+input[type="range"]{width:100%;accent-color:var(--gold)}
+.btn{border:none;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:800;cursor:pointer;color:#06080f;background:var(--gold);transition:.15s;text-align:center}
+.btn:active{transform:scale(.97)}
+.btn-cyan{background:var(--cyan);color:#04121c}
+.btn-ok{background:var(--ok);color:#042410}
+.btn-mut{background:#1d2842;color:var(--txt)}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.toggle-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.tbtn{flex:1;min-width:100px;background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:8px;font-size:11.5px;font-weight:700;cursor:pointer}
+.tbtn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.12)}
+.small{font-size:11px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>🎬 SİNEMATİK AFİŞ STÜDYOSU</h1>
+    <p>1080×1620 HD Poster & Renk Derecelendirme</p>
+  </div>
+  <button class="btn btn-mut btn-sm" onclick="rastgeleFikir()">🎲 Fikir</button>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="poster" width="1080" height="1620" onclick="document.getElementById('fotoInp').click()"></canvas>
+    <input id="fotoInp" type="file" accept="image/*" style="display:none" onchange="fotoYukle(event)">
+    <div class="stage-bar">
+      <button class="btn btn-cyan" style="flex:1" onclick="document.getElementById('fotoInp').click()">📷 Fotoğraf Seç</button>
+      <button class="btn btn-ok" style="flex:1" onclick="posterIndir()">💾 HD İndir</button>
+      <button class="btn btn-mut" onclick="posterPaylas()">📤</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎨 Sinema Renk Paleti (LUT)</h2>
+    <div class="presets">
+      <button class="preset active" onclick="lutSec('blade',this)">🌆 Blade Runner</button>
+      <button class="preset" onclick="lutSec('noir',this)">🕵️ Kara Film</button>
+      <button class="preset" onclick="lutSec('dune',this)">🏜️ Dune Altın</button>
+      <button class="preset" onclick="lutSec('matrix',this)">🔋 Siber Yeşil</button>
+      <button class="preset" onclick="lutSec('retro',this)">🎞️ 35mm Analog</button>
+      <button class="preset" onclick="lutSec('crimson',this)">🩸 Kızıl Gerilim</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✍️ Afiş Metinleri</h2>
+    <div class="grid2">
+      <input id="inTop" type="text" value="BİR ŞEF YAPIMI" placeholder="Üst Yönetmen Satırı" oninput="ciz()">
+      <input id="inTag" type="text" value="GÖLGELER KONUŞTUĞUNDA KİMSE GÜVENDE DEĞİLDİR" placeholder="Slogan (Tagline)" oninput="ciz()">
+    </div>
+    <div class="grid2">
+      <input id="inTitle" type="text" value="GECE YARISI" placeholder="Ana Film Başlığı" oninput="ciz()">
+      <input id="inSub" type="text" value="YAKINDA SİNEMALARDA • IMAX" placeholder="Alt Damga" oninput="ciz()">
+    </div>
+    <div class="grid3">
+      <select id="inFont" onchange="ciz()">
+        <option value="serif">Sinema Serif</option>
+        <option value="modern">Modern Sans</option>
+        <option value="condensed">Gerilim Dar</option>
+      </select>
+      <select id="inColor" onchange="ciz()">
+        <option value="gold">Altın Varak</option>
+        <option value="white">Saf Beyaz</option>
+        <option value="cyan">Neon Mavi</option>
+        <option value="red">Kızıl</option>
+      </select>
+      <select id="inTitleSize" onchange="ciz()">
+        <option value="96">Başlık: Orta</option>
+        <option value="124" selected>Başlık: Büyük</option>
+        <option value="152">Başlık: Dev</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎛️ Kadraj & Film Efektleri</h2>
+    <div class="slider-row">
+      <div class="slider-head"><span>Yakınlaştırma (Zoom)</span><b id="vZoom">1.00x</b></div>
+      <input id="slZoom" type="range" min="1" max="2.5" step="0.02" value="1" oninput="ciz()">
+    </div>
+    <div class="grid2">
+      <div class="slider-row">
+        <div class="slider-head"><span>Yatay Kaydır</span><b id="vX">0</b></div>
+        <input id="slX" type="range" min="-400" max="400" step="5" value="0" oninput="ciz()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Dikey Kaydır</span><b id="vY">0</b></div>
+        <input id="slY" type="range" min="-400" max="400" step="5" value="0" oninput="ciz()">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="slider-row">
+        <div class="slider-head"><span>35mm Film Greni</span><b id="vGrain">35%</b></div>
+        <input id="slGrain" type="range" min="0" max="80" step="5" value="35" oninput="ciz()">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Vinyet & Karartma</span><b id="vVig">70%</b></div>
+        <input id="slVig" type="range" min="20" max="100" step="5" value="70" oninput="ciz()">
+      </div>
+    </div>
+    <div class="toggle-row">
+      <button id="tgFlare" class="tbtn on" onclick="toggleOpt('flare')">✨ Lens Parlaması</button>
+      <button id="tgCredits" class="tbtn on" onclick="toggleOpt('credits')">📜 Sinema Künyesi</button>
+      <button id="tgBars" class="tbtn" onclick="toggleOpt('bars')">🎞️ Sinema Barı</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById("poster");
+const ctx = cv.getContext("2d");
+const W = 1080, H = 1620;
+
+let img = null;
+let lut = "blade";
+let opts = { flare: true, credits: true, bars: false };
+
+// 35mm film greni dokusunu bir kez uret (super hizli)
+const grainCv = document.createElement("canvas");
+grainCv.width = 256; grainCv.height = 256;
+const gctx = grainCv.getContext("2d");
+const gData = gctx.createImageData(256, 256);
+for (let i = 0; i < gData.data.length; i += 4) {
+  const v = Math.random() * 255;
+  gData.data[i] = gData.data[i+1] = gData.data[i+2] = v;
+  gData.data[i+3] = 255;
+}
+gctx.putImageData(gData, 0, 0);
+
+function lutSec(ad, btn) {
+  lut = ad;
+  document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  ciz();
+}
+
+function toggleOpt(k) {
+  opts[k] = !opts[k];
+  const map = { flare: "tgFlare", credits: "tgCredits", bars: "tgBars" };
+  document.getElementById(map[k]).classList.toggle("on", opts[k]);
+  ciz();
+}
+
+function fotoYukle(ev) {
+  const f = ev.target.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = (e) => {
+    const im = new Image();
+    im.onload = () => {
+      img = im;
+      document.getElementById("slZoom").value = 1;
+      document.getElementById("slX").value = 0;
+      document.getElementById("slY").value = 0;
+      ciz();
+    };
+    im.src = e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function drawSpacedText(text, x, y, spacing) {
+  const chars = [...text];
+  const widths = chars.map(ch => ctx.measureText(ch).width);
+  const total = widths.reduce((a,b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+  let curX = x - total / 2;
+  ctx.textAlign = "left";
+  chars.forEach((ch, i) => {
+    ctx.fillText(ch, curX, y);
+    curX += widths[i] + spacing;
+  });
+  ctx.textAlign = "center";
+}
+
+function ciz() {
+  const zoom = parseFloat(document.getElementById("slZoom").value);
+  const offX = parseFloat(document.getElementById("slX").value);
+  const offY = parseFloat(document.getElementById("slY").value);
+  const grain = parseInt(document.getElementById("slGrain").value, 10);
+  const vig = parseInt(document.getElementById("slVig").value, 10);
+
+  document.getElementById("vZoom").innerText = zoom.toFixed(2) + "x";
+  document.getElementById("vX").innerText = offX;
+  document.getElementById("vY").innerText = offY;
+  document.getElementById("vGrain").innerText = grain + "%";
+  document.getElementById("vVig").innerText = vig + "%";
+
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Arka plan veya fotograf
+  if (img) {
+    const scale = Math.max(W / img.width, H / img.height) * zoom;
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    const dx = (W - dw) / 2 + offX;
+    const dy = (H - dh) / 2 + offY;
+
+    const filtreler = {
+      blade: "contrast(1.22) saturate(1.18) brightness(0.92)",
+      noir: "grayscale(1) contrast(1.45) brightness(0.95)",
+      dune: "sepia(0.38) contrast(1.18) saturate(1.25) brightness(0.96)",
+      matrix: "contrast(1.25) saturate(0.85) hue-rotate(42deg) brightness(0.88)",
+      retro: "sepia(0.18) contrast(1.08) saturate(0.9) brightness(0.98)",
+      crimson: "contrast(1.3) saturate(1.15) brightness(0.85)"
+    };
+    ctx.filter = filtreler[lut] || "none";
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.filter = "none";
+  } else {
+    // Varsayilan sinematik demo sahnesi
+    const bg = ctx.createRadialGradient(W*0.5, H*0.36, 40, W*0.5, H*0.5, H*0.75);
+    bg.addColorStop(0, "#1e3a5f");
+    bg.addColorStop(0.45, "#0d1629");
+    bg.addColorStop(1, "#04060c");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Siluet daire + ipucu
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    ctx.beginPath(); ctx.arc(W/2, H*0.42, 230, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.font = "700 32px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("FOTOĞRAF SEÇMEK İÇİN DOKUN", W/2, H*0.43);
+  }
+
+  // 2. Sinema Renk Katmanlari (Color Grading)
+  if (lut === "blade") {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "rgba(0, 175, 210, 0.28)");
+    g.addColorStop(0.55, "rgba(10, 25, 45, 0.10)");
+    g.addColorStop(1, "rgba(255, 110, 20, 0.32)");
+    ctx.globalCompositeOperation = "overlay";
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else if (lut === "dune") {
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = "rgba(245, 165, 45, 0.42)"; ctx.fillRect(0, 0, W, H);
+  } else if (lut === "matrix") {
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = "rgba(120, 235, 165, 0.45)"; ctx.fillRect(0, 0, W, H);
+  } else if (lut === "retro") {
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = "rgba(35, 25, 45, 0.22)"; ctx.fillRect(0, 0, W, H);
+  } else if (lut === "crimson") {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "rgba(180, 10, 35, 0.34)");
+    g.addColorStop(1, "rgba(10, 0, 5, 0.55)");
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  ctx.globalCompositeOperation = "source-over";
+
+  // 3. Anamorfik Lens Parlamasi
+  if (opts.flare) {
+    const fy = H * 0.34;
+    ctx.globalCompositeOperation = "screen";
+    const fCol = (lut === "dune" || lut === "retro") ? "255,185,80" : (lut === "crimson" ? "255,60,90" : (lut === "matrix" ? "60,255,140" : "70,210,255"));
+    const fl = ctx.createLinearGradient(0, fy, W, fy);
+    fl.addColorStop(0, `rgba(${fCol},0)`);
+    fl.addColorStop(0.5, `rgba(${fCol},0.55)`);
+    fl.addColorStop(1, `rgba(${fCol},0)`);
+    ctx.fillStyle = fl;
+    ctx.fillRect(0, fy - 4, W, 8);
+
+    const glow = ctx.createRadialGradient(W*0.5, fy, 4, W*0.5, fy, 260);
+    glow.addColorStop(0, `rgba(255,255,255,0.45)`);
+    glow.addColorStop(0.3, `rgba(${fCol},0.22)`);
+    glow.addColorStop(1, `rgba(${fCol},0)`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, fy - 260, W, 520);
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  // 4. Vinyet & Alt/Ust Sinematik Karartma
+  const vAlpha = vig / 100;
+  const topG = ctx.createLinearGradient(0, 0, 0, H * 0.28);
+  topG.addColorStop(0, `rgba(0,0,0,${0.78 * vAlpha})`);
+  topG.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = topG; ctx.fillRect(0, 0, W, H * 0.28);
+
+  const botG = ctx.createLinearGradient(0, H * 0.52, 0, H);
+  botG.addColorStop(0, "rgba(0,0,0,0)");
+  botG.addColorStop(0.55, `rgba(0,0,0,${0.62 * vAlpha})`);
+  botG.addColorStop(1, `rgba(0,0,0,${0.95 * vAlpha})`);
+  ctx.fillStyle = botG; ctx.fillRect(0, H * 0.52, W, H * 0.48);
+
+  const radV = ctx.createRadialGradient(W/2, H/2, W*0.35, W/2, H/2, H*0.65);
+  radV.addColorStop(0, "rgba(0,0,0,0)");
+  radV.addColorStop(1, `rgba(0,0,0,${0.55 * vAlpha})`);
+  ctx.fillStyle = radV; ctx.fillRect(0, 0, W, H);
+
+  // 5. 35mm Film Greni
+  if (grain > 0) {
+    ctx.save();
+    ctx.globalAlpha = grain / 320;
+    ctx.globalCompositeOperation = "overlay";
+    ctx.fillStyle = ctx.createPattern(grainCv, "repeat");
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  // 6. Sinema Bari (Letterbox)
+  if (opts.bars) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, 86);
+    ctx.fillRect(0, H - 86, W, 86);
+  }
+
+  // 7. Tipografi
+  const topTxt = document.getElementById("inTop").value.trim().toUpperCase();
+  const tagTxt = document.getElementById("inTag").value.trim().toUpperCase();
+  const titleTxt = document.getElementById("inTitle").value.trim().toUpperCase();
+  const subTxt = document.getElementById("inSub").value.trim().toUpperCase();
+  const fontTip = document.getElementById("inFont").value;
+  const colTip = document.getElementById("inColor").value;
+  const tSize = parseInt(document.getElementById("inTitleSize").value, 10);
+
+  ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0,0,0,0.85)";
+  ctx.shadowBlur = 18;
+
+  // Ust yonetmen satiri
+  if (topTxt) {
+    ctx.fillStyle = "rgba(240,244,255,0.88)";
+    ctx.font = "600 26px -apple-system, sans-serif";
+    drawSpacedText(topTxt, W/2, opts.bars ? 140 : 108, 10);
+  }
+
+  // Slogan (Tagline)
+  if (tagTxt) {
+    ctx.fillStyle = "rgba(235,240,255,0.82)";
+    ctx.font = "500 22px -apple-system, sans-serif";
+    drawSpacedText(tagTxt, W/2, H - 425, 5);
+  }
+
+  // Ana Film Basligi
+  if (titleTxt) {
+    const fMap = {
+      serif: `700 ${tSize}px Georgia, "Times New Roman", serif`,
+      modern: `900 ${tSize}px -apple-system, "Segoe UI", sans-serif`,
+      condensed: `900 ${tSize}px Impact, "Arial Narrow", sans-serif`
+    };
+    ctx.font = fMap[fontTip];
+
+    if (colTip === "gold") {
+      const tg = ctx.createLinearGradient(0, H - 380, 0, H - 250);
+      tg.addColorStop(0, "#fff2c2");
+      tg.addColorStop(0.5, "#f5b942");
+      tg.addColorStop(1, "#b87414");
+      ctx.fillStyle = tg;
+    } else if (colTip === "cyan") {
+      ctx.fillStyle = "#5eead4";
+      ctx.shadowColor = "rgba(34,211,238,0.65)";
+      ctx.shadowBlur = 28;
+    } else if (colTip === "red") {
+      ctx.fillStyle = "#f43f5e";
+      ctx.shadowColor = "rgba(244,63,94,0.6)";
+      ctx.shadowBlur = 24;
+    } else {
+      ctx.fillStyle = "#ffffff";
+    }
+
+    drawSpacedText(titleTxt, W/2, H - 285, fontTip === "condensed" ? 8 : 16);
+    ctx.shadowBlur = 0;
+  }
+
+  // Sinema Kunyesi (Billing Block)
+  if (opts.credits) {
+    ctx.fillStyle = "rgba(215,225,245,0.62)";
+    ctx.font = "500 16px 'Arial Narrow', -apple-system, sans-serif";
+    drawSpacedText("STÜDYO SUNAR   YÖNETMEN   SENARYO   GÖRÜNTÜ YÖNETMENİ   KURGU   ÖZGÜN MÜZİK", W/2, H - 210, 2);
+    ctx.font = "600 18px 'Arial Narrow', -apple-system, sans-serif";
+    drawSpacedText("NOIR PICTURES   •   DOLBY ATMOS   •   PANAVISION 35MM   •   ULTRA HD", W/2, H - 182, 3);
+  }
+
+  // Alt Damga
+  if (subTxt) {
+    ctx.fillStyle = "rgba(245,158,11,0.92)";
+    ctx.font = "700 22px -apple-system, sans-serif";
+    drawSpacedText(subTxt, W/2, opts.bars ? H - 115 : H - 96, 8);
+  }
+
+  ctx.restore();
+}
+
+const FIKIRLER = [
+  {top:"BİR ŞEF YAPIMI", tag:"HER HAMLENİN BİR BEDELİ VARDIR", title:"SON HAMLE", sub:"YAKINDA SİNEMALARDA • IMAX", lut:"blade"},
+  {top:"NOIR STÜDYOLARI SUNAR", tag:"KARANLIKTA SADECE GERÇEK PARLAR", title:"GÖLGE", sub:"SADECE SİNEMALARDA • 35MM", lut:"noir"},
+  {top:"ÖZEL GÖSTERİM", tag:"ZAMAN BİTTİĞİNDE OYUN YENİDEN BAŞLAR", title:"SIFIR SAATİ", sub:"2026 • DOLBY ATMOS", lut:"crimson"},
+  {top:"EPİK PRODÜKSİYON", tag:"UFKUN ÖTESİNDE KİMSE SENİ DUYAMAZ", title:"ÇÖL FIRTINASI", sub:"IMAX 70MM DENEYİMİ", lut:"dune"},
+  {top:"SİBER ARŞİV", tag:"SİSTEMİ KURAN ONU YIKABİLİR", title:"PROTOKOL", sub:"YAKINDA • ULTRA HD", lut:"matrix"}
+];
+let fikIdx = 0;
+function rastgeleFikir() {
+  const f = FIKIRLER[fikIdx % FIKIRLER.length];
+  fikIdx++;
+  document.getElementById("inTop").value = f.top;
+  document.getElementById("inTag").value = f.tag;
+  document.getElementById("inTitle").value = f.title;
+  document.getElementById("inSub").value = f.sub;
+  lut = f.lut;
+  document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+  ciz();
+}
+
+function posterIndir() {
+  const a = document.createElement("a");
+  const ad = (document.getElementById("inTitle").value.trim() || "sinematik_afis").toLowerCase().replace(/\s+/g, "_");
+  a.download = ad + "_poster.png";
+  a.href = cv.toDataURL("image/png", 1.0);
+  a.click();
+}
+
+async function posterPaylas() {
+  if (!navigator.share) return posterIndir();
+  cv.toBlob(async (blob) => {
+    try {
+      const file = new File([blob], "sinematik_afis.png", { type: "image/png" });
+      await navigator.share({ files: [file], title: "Sinematik Film Afişi" });
+    } catch (_) {}
+  }, "image/png");
+}
+
+ciz();
+</script>
+</body>
+</html>
